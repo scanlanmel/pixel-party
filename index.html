@@ -53,7 +53,7 @@ main {
   min-width: 0;
 }
 
-/* Canvas area has NO white panel */
+/* Canvas area */
 
 .canvas-section {
   min-width: 0;
@@ -93,6 +93,12 @@ h2 {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+
+  /* Never exceed available screen height */
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
 }
 
 .tools {
@@ -170,6 +176,66 @@ footer {
   padding: 10px;
   color: #777;
   font-size: 12px;
+}
+
+/* Short screens: compact sidebar automatically */
+@media (max-height: 750px) {
+  .sidebar {
+    gap: 7px;
+  }
+
+  .panel {
+    padding: 9px;
+  }
+
+  h2 {
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  .tools {
+    gap: 5px;
+  }
+
+  .tools button {
+    min-height: 34px;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  .palette {
+    gap: 6px;
+  }
+
+  .download {
+    margin-top: 8px;
+  }
+}
+
+/* Very short screens */
+@media (max-height: 580px) {
+  .sidebar {
+    gap: 5px;
+  }
+
+  .panel {
+    padding: 6px;
+  }
+
+  h2 {
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+
+  .tools button {
+    min-height: 28px;
+    padding: 4px;
+    font-size: 11px;
+  }
+
+  .palette {
+    gap: 4px;
+  }
 }
 
 /* Desktop */
@@ -253,12 +319,9 @@ footer {
 </header>
 
 <main>
-
 <div class="workspace">
 
-  <!-- CANVAS: NO WHITE PANEL -->
   <section class="canvas-section">
-
     <div id="canvas-holder">
       <canvas id="pixel-canvas" width="600" height="600"></canvas>
     </div>
@@ -270,15 +333,12 @@ footer {
     <button class="download" id="download">
       ⬇️ Submit Artwork
     </button>
-
   </section>
 
-  <!-- SIDEBAR -->
   <aside class="sidebar">
 
     <section class="panel">
       <h2>🛠️ Drawing tools</h2>
-
       <div class="tools">
         <button id="brush" class="active">🖌️ Brush</button>
         <button id="eraser">🧽 Eraser</button>
@@ -293,9 +353,7 @@ footer {
     </section>
 
   </aside>
-
 </div>
-
 </main>
 
 <footer>
@@ -323,7 +381,8 @@ const colors = [
   "#343A40",
   "#301934",
   "#123C69",
-  "#14532D"
+  "#14532D",
+  "#FF4DDB"
 ];
 
 let selectedColor = colors[0];
@@ -345,17 +404,10 @@ function drawCanvas() {
   for (let y = 0; y < GRID; y++) {
     for (let x = 0; x < GRID; x++) {
       ctx.fillStyle = pixels[y][x];
-
-      ctx.fillRect(
-        x * cell,
-        y * cell,
-        cell,
-        cell
-      );
+      ctx.fillRect(x * cell, y * cell, cell, cell);
     }
   }
 
-  // Grid lines
   ctx.beginPath();
   ctx.strokeStyle = "#ded9e9";
   ctx.lineWidth = 1;
@@ -439,9 +491,7 @@ function paintCell(x, y) {
 
   visited.add(key);
 
-  pixels[y][x] = erasing
-    ? "#ffffff"
-    : selectedColor;
+  pixels[y][x] = erasing ? "#ffffff" : selectedColor;
 
   drawCanvas();
 }
@@ -536,7 +586,6 @@ document.getElementById("download").addEventListener("click", () => {
 createPalette();
 drawCanvas();
 saveHistory();
-
 </script>
 
 </body>
