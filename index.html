@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,13 +16,14 @@ body {
   font-family: Arial, sans-serif;
   background: #f4f0ff;
   color: #29243b;
+  overflow-x: hidden;
 }
 
 header {
   background: #7656d8;
   color: white;
   text-align: center;
-  padding: 14px;
+  padding: 12px;
 }
 
 header h1 {
@@ -33,7 +35,7 @@ main {
   width: 100%;
   max-width: 1250px;
   margin: auto;
-  padding: 12px;
+  padding: 10px 12px;
 }
 
 .workspace {
@@ -45,35 +47,45 @@ main {
 
 .panel {
   background: white;
-  padding: 16px;
+  padding: 14px;
   border-radius: 16px;
   box-shadow: 0 3px 12px #00000010;
   min-width: 0;
 }
 
-h2 {
-  font-size: 18px;
-  margin: 0 0 14px;
+/* Canvas area has NO white panel */
+
+.canvas-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 #canvas-holder {
-  width: 100%;
-  max-width: 650px;
+  width: min(100%, calc(100dvh - 195px));
+  max-height: calc(100dvh - 195px);
+  aspect-ratio: 1;
   margin: auto;
   border: 3px solid #ddd5f8;
   border-radius: 12px;
   overflow: hidden;
   background: white;
   line-height: 0;
+  flex-shrink: 1;
 }
 
 #pixel-canvas {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
+  height: 100%;
   touch-action: none;
   cursor: crosshair;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0 0 14px;
 }
 
 .sidebar {
@@ -118,8 +130,8 @@ button.danger {
 
 .palette {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 11px;
 }
 
 .swatch {
@@ -140,8 +152,8 @@ button.danger {
   background: #208b63;
   color: white;
   width: 100%;
-  margin-top: 14px;
-  min-height: 50px;
+  margin-top: 12px;
+  min-height: 48px;
   font-size: 16px;
 }
 
@@ -149,39 +161,45 @@ button.danger {
   text-align: center;
   color: #777;
   font-size: 13px;
-  line-height: 1.5;
-  margin: 12px 0 0;
+  line-height: 1.4;
+  margin: 8px 0 0;
 }
 
 footer {
   text-align: center;
-  padding: 18px;
+  padding: 10px;
   color: #777;
-  font-size: 13px;
+  font-size: 12px;
+}
+
+/* Desktop */
+@media (min-width: 851px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
 }
 
 /* Tablet and iPad */
 @media (max-width: 850px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) 170px;
+    grid-template-columns: minmax(0, 1fr) 160px;
     gap: 10px;
   }
 
   .panel {
-    padding: 12px;
-  }
-
-  .palette {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
+    padding: 11px;
   }
 
   h2 {
     font-size: 16px;
   }
+
+  .palette {
+    gap: 9px;
+  }
 }
 
-/* Smaller mobile screens */
+/* Mobile */
 @media (max-width: 500px) {
   main {
     padding: 8px;
@@ -219,6 +237,11 @@ footer {
   header h1 {
     font-size: 24px;
   }
+
+  #canvas-holder {
+    width: min(100%, calc(100dvh - 175px));
+    max-height: calc(100dvh - 175px);
+  }
 }
 </style>
 </head>
@@ -233,8 +256,8 @@ footer {
 
 <div class="workspace">
 
-  <!-- CANVAS -->
-  <section class="panel">
+  <!-- CANVAS: NO WHITE PANEL -->
+  <section class="canvas-section">
 
     <div id="canvas-holder">
       <canvas id="pixel-canvas" width="600" height="600"></canvas>
@@ -247,6 +270,7 @@ footer {
     <button class="download" id="download">
       ⬇️ Submit Artwork
     </button>
+
   </section>
 
   <!-- SIDEBAR -->
