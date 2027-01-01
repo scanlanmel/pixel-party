@@ -7,7 +7,9 @@
 <title>Pixel Party!</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -17,9 +19,10 @@ body {
 }
 
 header {
+  background: #7656d8;
   color: white;
   text-align: center;
-  padding: 16px;
+  padding: 14px;
 }
 
 header h1 {
@@ -29,7 +32,7 @@ header h1 {
 
 main {
   width: 100%;
-  max-width: none;
+  max-width: 1250px;
   margin: auto;
   padding: 12px;
 }
@@ -37,7 +40,7 @@ main {
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 12px;
+  gap: 14px;
   align-items: start;
 }
 
@@ -46,6 +49,7 @@ main {
   padding: 16px;
   border-radius: 16px;
   box-shadow: 0 3px 12px #00000010;
+  min-width: 0;
 }
 
 h2 {
@@ -55,7 +59,7 @@ h2 {
 
 #canvas-holder {
   width: 100%;
-  max-width: none;
+  max-width: 650px;
   margin: auto;
   border: 3px solid #ddd5f8;
   border-radius: 12px;
@@ -77,6 +81,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .tools {
@@ -156,15 +161,40 @@ footer {
   font-size: 13px;
 }
 
-/* Smaller screens */
-@media(max-width: 650px) {
+/* Tablet and iPad */
+@media (max-width: 850px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) 125px;
+    grid-template-columns: minmax(0, 1fr) 170px;
     gap: 10px;
   }
 
   .panel {
-    padding: 10px;
+    padding: 12px;
+  }
+
+  .palette {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+
+  h2 {
+    font-size: 16px;
+  }
+}
+
+/* Smaller mobile screens */
+@media (max-width: 500px) {
+  main {
+    padding: 8px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 115px;
+    gap: 8px;
+  }
+
+  .panel {
+    padding: 9px;
   }
 
   .tools {
@@ -174,27 +204,21 @@ footer {
 
   button {
     font-size: 12px;
-    padding: 10px 4px;
-    min-height: 42px;
+    padding: 9px 3px;
+    min-height: 40px;
   }
 
   .palette {
     grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
+    gap: 7px;
   }
 
   h2 {
-    font-size: 15px;
-  }
-}
-
-@media(max-width: 380px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) 105px;
+    font-size: 14px;
   }
 
-  .palette {
-    gap: 7px;
+  header h1 {
+    font-size: 24px;
   }
 }
 </style>
@@ -210,7 +234,7 @@ footer {
 
 <div class="workspace">
 
-  <!-- LEFT: CANVAS -->
+  <!-- CANVAS -->
   <section class="panel">
     <h2>✨ Your drawing canvas</h2>
 
@@ -227,7 +251,7 @@ footer {
     </button>
   </section>
 
-  <!-- RIGHT: SIDEBAR -->
+  <!-- SIDEBAR -->
   <aside class="sidebar">
 
     <section class="panel">
@@ -257,7 +281,8 @@ footer {
 </footer>
 
 <script>
-const GRID = 30;
+const GRID = 20;
+
 const canvas = document.getElementById("pixel-canvas");
 const ctx = canvas.getContext("2d");
 
@@ -276,12 +301,7 @@ const colors = [
   "#343A40",
   "#301934",
   "#123C69",
-  "#14532D",
-  "#B8A1FF",
-  "#FFB7C5",
-  "#A7E8BD",
-  "#A5D8FF",
-  "#F5E6CC"
+  "#14532D"
 ];
 
 let selectedColor = colors[0];
@@ -319,7 +339,7 @@ function drawCanvas() {
   ctx.lineWidth = 1;
 
   for (let i = 0; i <= GRID; i++) {
-    let pos = i * cell;
+    const pos = i * cell;
 
     ctx.moveTo(pos, 0);
     ctx.lineTo(pos, canvas.height);
