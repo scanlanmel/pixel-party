@@ -1,1 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pixel Party moderation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Courier New",monospace;background:#211638;color:#fffaff;font-weight:bold}
+header{background:#7656d8;text-align:center;padding:14px}
+h1{margin:0;letter-spacing:3px;text-shadow:3px 3px 0 #39276c;font-size:clamp(24px,4vw,38px)}
+main{max-width:1200px;margin:auto;padding:16px}
+.panel{background:#30234c;border:2px dashed #ff65ce;border-radius:8px;padding:16px}
+#login{max-width:380px;margin:30px auto;display:grid;gap:10px}
+input,button{font:inherit;padding:11px;border-radius:5px;border:2px solid #9077cb}
+button{background:#443461;color:#fff;cursor:pointer;box-shadow:2px 2px 0 #120d20}
+button:focus-visible,input:focus-visible{outline:3px solid #c5f36a;outline-offset:2px}
+button:disabled{opacity:.5}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar button[aria-pressed="true"]{background:#54e5ed;color:#211638}
+.end{margin-left:auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:#30234c;border:2px dashed #54e5ed;border-radius:8px;padding:10px}
+.card img{width:100%;aspect-ratio:1;background:#fff;image-rendering:pixelated;display:block}
+.card p{font-size:12px;margin:8px 0}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.yes{background:#c5f36a;color:#211638}
+.no{background:#ff65ce;color:#211638}
+#message{color:#c5f36a;min-height:1.4em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🌈 Pixel Party moderation 🌈</h1></header>
+<main>
+  <p id="message" role="status"></p>
 
+  <form id="login" class="panel" hidden>
+    <label for="email">Work email</label>
+    <input id="email" type="email" required autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" type="password" required autocomplete="current-password">
+    <button class="yes">Sign in</button>
+  </form>
+
+  <section id="dashboard" hidden>
+    <div class="bar">
+      <button data-status="pending">Waiting (<span id="n-pending">0</span>)</button>
+      <button data-status="approved">Approved (<span id="n-approved">0</span>)</button>
+      <button data-status="rejected">Rejected (<span id="n-rejected">0</span>)</button>
+      <button id="refresh" class="end">Refresh</button>
+      <button id="logout">Sign out</button>
+    </div>
+    <p>Total submitted: <span id="total">0</span></p>
+    <div id="grid"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  "https://ufuxsanoryebhptargfw.supabase.co",
+  "sb_publishable_P1tZMJWezeOV2oKn8VVlLw_vp-pDLUM"
+);
+const $ = id => document.getElementById(id);
+const say = text => $("message").textContent = text;
+let view = "pending";
+let loadNumber = 0;
+
+function show(signedIn) {
+  $("login").hidden = signedIn;
+  $("dashboard").hidden = !signedIn;
+}
+
+async function load() {
+  const mine = ++loadNumber;
+  for (const status of ["pending", "approved", "rejected"]) {
+    const { count, error } = await db.from("submissions")
+      .select("id", { count: "exact", head: true }).eq("status", status);
+    if (error) return say("Could not load: " + error.message);
+    $("n-" + status).textContent = count;
+  }
+  $("total").textContent = ["pending", "approved", "rejected"]
+    .reduce((sum, s) => sum + Number($("n-" + s).textContent), 0);
+  document.querySelectorAll("[data-status]").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.status === view));
+
+  const { data, error } = await db.from("submissions").select("*")
+    .eq("status", view).order("created_at", { ascending: false }).limit(60);
+  if (error) return say("Could not load: " + error.message);
+
+  const cards = await Promise.all(data.map(makeCard));
+  if (mine !== loadNumber) return;
+  $("grid").replaceChildren(...cards);
+  if (!cards.length) $("grid").textContent = "No drawings here yet.";
+}
+
+async function makeCard(item) {
+  const card = document.createElement("article");
+  card.className = "card";
+  const img = document.createElement("img");
+  img.alt = "Submitted pixel drawing";
+  const link = await db.storage.from("pixel-artwork").createSignedUrl(item.image_path, 3600);
+  if (link.data) img.src = link.data.signedUrl;
+  else img.alt = "Image could not be loaded";
+  const when = document.createElement("p");
+  when.textContent = new Date(item.created_at).toLocaleString();
+  const row = document.createElement("div");
+  row.className = "row";
+  if (item.status !== "approved") row.append(makeButton("Approve", "yes", item.id, "approved"));
+  if (item.status !== "rejected") row.append(makeButton("Reject", "no", item.id, "rejected"));
+  card.append(img, when, row);
+  return card;
+}
+
+function makeButton(label, style, id, status) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.className = style;
+  button.onclick = async () => {
+    button.disabled = true;
+    const { error } = await db.from("submissions").update({ status }).eq("id", id);
+    say(error ? "Could not save: " + error.message : "Drawing " + status + ".");
+    load();
+  };
+  return button;
+}
+
+$("login").onsubmit = async event => {
+  event.preventDefault();
+  say("Signing in…");
+  const { error } = await db.auth.signInWithPassword({
+    email: $("email").value, password: $("password").value
+  });
+  if (error) return say("Sign in failed: " + error.message);
+  say("");
+  show(true);
+  load();
+};
+$("logout").onclick = async () => { await db.auth.signOut(); $("grid").replaceChildren(); show(false); };
+$("refresh").onclick = load;
+document.querySelectorAll("[data-status]").forEach(b =>
+  b.onclick = () => { view = b.dataset.status; load(); });
+
+db.auth.getSession().then(({ data }) => {
+  show(!!data.session);
+  if (data.session) load();
+});
+setInterval(() => { if (!$("dashboard").hidden && !document.hidden) load(); }, 20000);
+</script>
+</body>
+</html>
