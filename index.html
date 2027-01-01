@@ -9,6 +9,7 @@
 
 <style>
 
+
 * {
   box-sizing: border-box;
 }
@@ -153,28 +154,26 @@ main {
   border: 2px dashed var(--cyan);
 }
 
-.sidebar .panel:first-child h2 {
-  border-bottom: 1px dashed var(--cyan);
-}
-
 /* COLOURS - LIME */
 
 .sidebar .panel:last-child {
   border: 2px dashed var(--lime);
 }
 
-.sidebar .panel:last-child h2 {
-  border-bottom: 1px dashed var(--lime);
-}
-
 /* HEADINGS */
 
 h2 {
-  font-size: clamp(16px, 1.5vw, 20px);
+  font-size: clamp(18px, 1.7vw, 22px);
   margin: 0 0 14px;
   padding-bottom: 9px;
   color: var(--lime);
   letter-spacing: 0;
+}
+
+/* DRAWING TOOLS HEADING */
+
+.sidebar .panel:first-child h2 {
+  color: var(--cyan);
 }
 
 /* BUTTONS */
@@ -281,7 +280,7 @@ button.danger {
 
 .download:hover {
   background: var(--cyan);
-  color: #211638;
+  color: white;
   border-color: white;
 }
 
@@ -344,7 +343,7 @@ button.danger {
   }
 
   h2 {
-    font-size: 13px;
+    font-size: 15px;
     margin-bottom: 7px;
   }
 
@@ -383,7 +382,7 @@ button.danger {
   }
 
   h2 {
-    font-size: 14px;
+    font-size: 16px;
     margin-bottom: 5px;
   }
 
@@ -415,7 +414,7 @@ button.danger {
   }
 
   h2 {
-    font-size: 12px;
+    font-size: 14px;
     margin-bottom: 3px;
   }
 
