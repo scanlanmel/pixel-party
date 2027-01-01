@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7656d8">
 <title>Pixel Party!</title>
 
 <style>
@@ -11,68 +12,87 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
+  width: 100%;
+  height: 100%;
   margin: 0;
+}
+
+body {
   font-family: Arial, sans-serif;
   background: #f4f0ff;
   color: #29243b;
-  overflow-x: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
 }
 
+/* HEADER */
+
 header {
+  flex: 0 0 auto;
   background: #7656d8;
   color: white;
   text-align: center;
-  padding: 12px;
+  padding: 8px 12px;
 }
 
 header h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: clamp(20px, 2.5vw, 28px);
 }
 
+/* MAIN WORKSPACE */
+
 main {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  max-width: 1250px;
-  margin: auto;
-  padding: 10px 12px;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: clamp(6px, 1.2vw, 14px);
+  display: flex;
 }
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 14px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(175px, 19vw, 245px);
+  gap: clamp(8px, 1.2vw, 16px);
+  width: 100%;
+  min-height: 0;
 }
 
-.panel {
-  background: white;
-  padding: 14px;
-  border-radius: 16px;
-  box-shadow: 0 3px 12px #00000010;
-  min-width: 0;
-}
-
-/* Canvas area */
+/* CANVAS SECTION */
 
 .canvas-section {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
   align-items: center;
+  gap: clamp(5px, 1vh, 10px);
+  background: white;
+  padding: clamp(7px, 1.2vw, 14px);
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #00000010;
 }
 
 #canvas-holder {
-  width: min(100%, calc(100dvh - 195px));
-  max-height: calc(100dvh - 195px);
+  width: min(100%, calc(100dvh - 145px));
+  height: min(100%, calc(100dvh - 145px));
   aspect-ratio: 1;
-  margin: auto;
+  min-height: 0;
+  min-width: 0;
+  align-self: center;
+  justify-self: center;
   border: 3px solid #ddd5f8;
   border-radius: 12px;
   overflow: hidden;
   background: white;
   line-height: 0;
-  flex-shrink: 1;
 }
 
 #pixel-canvas {
@@ -83,41 +103,73 @@ main {
   cursor: crosshair;
 }
 
-h2 {
-  font-size: 18px;
-  margin: 0 0 14px;
+.hint {
+  text-align: center;
+  color: #777;
+  font-size: clamp(10px, 1.1vw, 13px);
+  line-height: 1.3;
+  margin: 0;
+  padding: 0 4px;
 }
+
+.download {
+  background: #208b63;
+  color: white;
+  width: 100%;
+  max-width: 600px;
+  min-height: 42px;
+  padding: 8px;
+  font-size: clamp(13px, 1.3vw, 16px);
+}
+
+/* SIDEBAR */
 
 .sidebar {
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-
-  /* Never exceed available screen height */
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
+  gap: clamp(7px, 1.2vh, 13px);
 }
+
+.panel {
+  background: white;
+  padding: clamp(8px, 1.1vw, 14px);
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #00000010;
+  min-width: 0;
+}
+
+h2 {
+  font-size: clamp(14px, 1.4vw, 18px);
+  margin: 0 0 12px;
+}
+
+/* TOOLS */
 
 .tools {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: clamp(5px, .7vw, 9px);
 }
 
 button {
   border: 0;
   border-radius: 10px;
-  padding: 12px 8px;
+  padding: 10px 5px;
   background: #eee8ff;
   color: #39276c;
-  font-size: 14px;
+  font-size: clamp(11px, 1.1vw, 14px);
   font-weight: bold;
   cursor: pointer;
   touch-action: manipulation;
-  min-height: 46px;
+  min-height: 42px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 3px solid #39276c;
+  outline-offset: 2px;
 }
 
 button.active {
@@ -127,6 +179,7 @@ button.active {
 
 button:disabled {
   opacity: .4;
+  cursor: default;
 }
 
 button.danger {
@@ -134,10 +187,12 @@ button.danger {
   color: #a52b2b;
 }
 
+/* COLOUR PALETTE */
+
 .palette {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 11px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, .8vw, 11px);
 }
 
 .swatch {
@@ -154,125 +209,21 @@ button.danger {
   outline: 3px solid #7656d8;
 }
 
-.download {
-  background: #208b63;
-  color: white;
-  width: 100%;
-  margin-top: 12px;
-  min-height: 48px;
-  font-size: 16px;
-}
-
-.hint {
-  text-align: center;
-  color: #777;
-  font-size: 13px;
-  line-height: 1.4;
-  margin: 8px 0 0;
-}
+/* FOOTER */
 
 footer {
+  flex: 0 0 auto;
   text-align: center;
-  padding: 10px;
+  padding: 5px;
   color: #777;
-  font-size: 12px;
+  font-size: 11px;
 }
 
-/* Short screens: compact sidebar automatically */
-@media (max-height: 750px) {
-  .sidebar {
-    gap: 7px;
-  }
+/* IPAD / TABLET */
 
-  .panel {
-    padding: 9px;
-  }
-
-  h2 {
-    font-size: 15px;
-    margin-bottom: 8px;
-  }
-
-  .tools {
-    gap: 5px;
-  }
-
-  .tools button {
-    min-height: 34px;
-    padding: 6px 4px;
-    font-size: 12px;
-  }
-
-  .palette {
-    gap: 6px;
-  }
-
-  .download {
-    margin-top: 8px;
-  }
-}
-
-/* Very short screens */
-@media (max-height: 580px) {
-  .sidebar {
-    gap: 5px;
-  }
-
-  .panel {
-    padding: 6px;
-  }
-
-  h2 {
-    font-size: 13px;
-    margin-bottom: 5px;
-  }
-
-  .tools button {
-    min-height: 28px;
-    padding: 4px;
-    font-size: 11px;
-  }
-
-  .palette {
-    gap: 4px;
-  }
-}
-
-/* Desktop */
-@media (min-width: 851px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) 220px;
-  }
-}
-
-/* Tablet and iPad */
 @media (max-width: 850px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) 160px;
-    gap: 10px;
-  }
-
-  .panel {
-    padding: 11px;
-  }
-
-  h2 {
-    font-size: 16px;
-  }
-
-  .palette {
-    gap: 9px;
-  }
-}
-
-/* Mobile */
-@media (max-width: 500px) {
-  main {
-    padding: 8px;
-  }
-
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) 115px;
+    grid-template-columns: minmax(0, 1fr) 175px;
     gap: 8px;
   }
 
@@ -280,33 +231,146 @@ footer {
     padding: 9px;
   }
 
-  .tools {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  button {
-    font-size: 12px;
-    padding: 9px 3px;
-    min-height: 40px;
-  }
-
   .palette {
-    grid-template-columns: repeat(3, 1fr);
     gap: 7px;
   }
 
-  h2 {
-    font-size: 14px;
+  #canvas-holder {
+    width: min(100%, calc(100dvh - 135px));
+    height: min(100%, calc(100dvh - 135px));
+  }
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 500px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 118px;
+    gap: 6px;
   }
 
-  header h1 {
-    font-size: 24px;
+  main {
+    padding: 5px;
+  }
+
+  .canvas-section {
+    padding: 5px;
+  }
+
+  .panel {
+    padding: 7px;
+  }
+
+  .tools {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  button {
+    min-height: 35px;
+    padding: 5px 2px;
+    font-size: 11px;
+  }
+
+  .palette {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  h2 {
+    font-size: 12px;
+    margin-bottom: 7px;
   }
 
   #canvas-holder {
-    width: min(100%, calc(100dvh - 175px));
-    max-height: calc(100dvh - 175px);
+    width: min(100%, calc(100dvh - 125px));
+    height: min(100%, calc(100dvh - 125px));
+  }
+
+  footer {
+    font-size: 9px;
+    padding: 3px;
+  }
+}
+
+/* SHORT COMPUTER SCREENS */
+
+@media (max-height: 650px) {
+  header {
+    padding: 4px;
+  }
+
+  header h1 {
+    font-size: 20px;
+  }
+
+  footer {
+    padding: 2px;
+  }
+
+  .sidebar {
+    gap: 5px;
+  }
+
+  .panel {
+    padding: 7px;
+  }
+
+  h2 {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .tools {
+    gap: 5px;
+  }
+
+  .tools button {
+    min-height: 31px;
+    padding: 4px;
+  }
+
+  .palette {
+    gap: 5px;
+  }
+
+  .download {
+    min-height: 34px;
+    padding: 5px;
+  }
+
+  .hint {
+    font-size: 10px;
+  }
+}
+
+/* EXTRA SHORT SCREENS */
+
+@media (max-height: 450px) {
+  .panel {
+    padding: 5px;
+  }
+
+  h2 {
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+
+  .tools button {
+    min-height: 25px;
+    font-size: 10px;
+  }
+
+  .palette {
+    gap: 3px;
+  }
+
+  .swatch {
+    border-width: 2px;
+  }
+
+  .sidebar {
+    gap: 4px;
   }
 }
 </style>
@@ -322,6 +386,7 @@ footer {
 <div class="workspace">
 
   <section class="canvas-section">
+
     <div id="canvas-holder">
       <canvas id="pixel-canvas" width="600" height="600"></canvas>
     </div>
@@ -333,12 +398,14 @@ footer {
     <button class="download" id="download">
       ⬇️ Submit Artwork
     </button>
+
   </section>
 
   <aside class="sidebar">
 
     <section class="panel">
       <h2>🛠️ Drawing tools</h2>
+
       <div class="tools">
         <button id="brush" class="active">🖌️ Brush</button>
         <button id="eraser">🧽 Eraser</button>
@@ -353,6 +420,7 @@ footer {
     </section>
 
   </aside>
+
 </div>
 </main>
 
@@ -396,6 +464,8 @@ let pixels = Array.from(
   () => Array(GRID).fill("#ffffff")
 );
 
+/* DRAW CANVAS */
+
 function drawCanvas() {
   const cell = canvas.width / GRID;
 
@@ -425,14 +495,24 @@ function drawCanvas() {
   ctx.stroke();
 }
 
+/* HISTORY */
+
 function saveHistory() {
   history.push(pixels.map(row => [...row]));
 
-  if (history.length > 31) history.shift();
+  if (history.length > 31) {
+    history.shift();
+  }
 
+  updateUndo();
+}
+
+function updateUndo() {
   document.getElementById("undo").disabled =
     history.length <= 1;
 }
+
+/* COLOUR PALETTE */
 
 function createPalette() {
   const palette = document.getElementById("palette");
@@ -443,6 +523,7 @@ function createPalette() {
     btn.className = "swatch";
     btn.style.background = color;
     btn.setAttribute("aria-label", "Choose " + color);
+    btn.title = color;
 
     if (color === selectedColor) {
       btn.classList.add("active");
@@ -466,6 +547,8 @@ function createPalette() {
   });
 }
 
+/* GET GRID POSITION */
+
 function getCell(e) {
   const rect = canvas.getBoundingClientRect();
 
@@ -484,6 +567,8 @@ function getCell(e) {
   return { x, y };
 }
 
+/* PAINT */
+
 function paintCell(x, y) {
   const key = x + "," + y;
 
@@ -491,10 +576,16 @@ function paintCell(x, y) {
 
   visited.add(key);
 
-  pixels[y][x] = erasing ? "#ffffff" : selectedColor;
+  const newColor = erasing ? "#ffffff" : selectedColor;
+
+  if (pixels[y][x] === newColor) return;
+
+  pixels[y][x] = newColor;
 
   drawCanvas();
 }
+
+/* POINTER EVENTS */
 
 function startDrawing(e) {
   if (e.button !== undefined && e.button !== 0) return;
@@ -534,6 +625,8 @@ canvas.addEventListener("pointerup", stopDrawing);
 canvas.addEventListener("pointercancel", stopDrawing);
 canvas.addEventListener("lostpointercapture", stopDrawing);
 
+/* BRUSH */
+
 document.getElementById("brush").addEventListener("click", () => {
   erasing = false;
 
@@ -541,12 +634,16 @@ document.getElementById("brush").addEventListener("click", () => {
   document.getElementById("eraser").classList.remove("active");
 });
 
+/* ERASER */
+
 document.getElementById("eraser").addEventListener("click", () => {
   erasing = true;
 
   document.getElementById("eraser").classList.add("active");
   document.getElementById("brush").classList.remove("active");
 });
+
+/* UNDO */
 
 document.getElementById("undo").addEventListener("click", () => {
   if (history.length <= 1) return;
@@ -556,36 +653,46 @@ document.getElementById("undo").addEventListener("click", () => {
   pixels = history[history.length - 1].map(row => [...row]);
 
   drawCanvas();
-
-  document.getElementById("undo").disabled =
-    history.length <= 1;
+  updateUndo();
 });
+
+/* CLEAR */
 
 document.getElementById("clear").addEventListener("click", () => {
   if (!confirm("Are you sure you want to clear your drawing?")) {
     return;
   }
 
-  pixels = Array.from(
+  const blank = Array.from(
     { length: GRID },
     () => Array(GRID).fill("#ffffff")
   );
 
+  if (JSON.stringify(pixels) === JSON.stringify(blank)) return;
+
+  pixels = blank;
+
   drawCanvas();
   saveHistory();
 });
+
+/* SUBMIT ARTWORK */
 
 document.getElementById("download").addEventListener("click", () => {
   const link = document.createElement("a");
 
   link.download = "my-pixel-party-artwork.png";
   link.href = canvas.toDataURL("image/png");
+
   link.click();
 });
+
+/* INITIALIZE */
 
 createPalette();
 drawCanvas();
 saveHistory();
+
 </script>
 
 </body>
