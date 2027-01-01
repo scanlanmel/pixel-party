@@ -24,7 +24,6 @@ header {
 }
 
 header h1 { margin: 0; font-size: 30px; }
-header p { margin-bottom: 0; }
 
 main {
   width: 100%;
@@ -101,16 +100,6 @@ button.download {
 
 .swatch.active { outline: 3px solid #7656d8; }
 
-.tools label {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-input[type="range"] {
-  width: 145px;
-  accent-color: #7656d8;
-}
-
 #canvas-holder {
   width: 100%;
   max-width: 600px;
@@ -157,13 +146,12 @@ footer {
 
 <header>
   <h1>🎨 Pixel Party!</h1>
-  <p>Your imagination. Your canvas. Your masterpiece.</p>
 </header>
 
 <main>
 
 <section class="panel">
-  <h2>🌈 Choose your colours</h2>
+  <h2>🌈 Choose your colour</h2>
   <div class="palette" id="palette"></div>
 </section>
 
@@ -175,14 +163,6 @@ footer {
     <button id="eraser">🧽 Eraser</button>
     <button id="undo" disabled>↩️ Undo</button>
     <button id="clear" class="danger">🗑️ Clear</button>
-  </div>
-
-  <br>
-
-  <div class="tools">
-    <label for="size">Brush size:</label>
-    <input id="size" type="range" min="1" max="5" value="1">
-    <span id="size-value">1</span>
   </div>
 </section>
 
@@ -198,17 +178,8 @@ footer {
   </p>
 
   <button class="download" id="download">
-    ⬇️ Download my artwork
+    ⬇️ Submit
   </button>
-</section>
-
-<section class="panel">
-  <h2>🖼️ Coming soon!</h2>
-  <p>
-    Our collaborative gallery is coming soon!
-    Every artist will eventually have their own
-    special square in our giant community mural.
-  </p>
 </section>
 
 </main>
@@ -237,7 +208,6 @@ const colors = [
 
 let selectedColor = colors[0];
 let erasing = false;
-let brushSize = 1;
 let drawing = false;
 let history = [];
 let visited = new Set();
@@ -342,28 +312,15 @@ function getCell(e) {
 }
 
 function paintCell(x, y) {
-  const radius = Math.floor((brushSize - 1) / 2);
+  const key = x + "," + y;
 
-  for (let dy = -radius; dy <= radius; dy++) {
-    for (let dx = -radius; dx <= radius; dx++) {
-      const px = x + dx;
-      const py = y + dy;
+  if (visited.has(key)) return;
 
-      if (px < 0 || px >= GRID || py < 0 || py >= GRID) {
-        continue;
-      }
+  visited.add(key);
 
-      const key = px + "," + py;
-
-      if (visited.has(key)) continue;
-
-      visited.add(key);
-
-      pixels[py][px] = erasing
-        ? "#ffffff"
-        : selectedColor;
-    }
-  }
+  pixels[y][x] = erasing
+    ? "#ffffff"
+    : selectedColor;
 
   drawCanvas();
 }
@@ -418,13 +375,6 @@ document.getElementById("eraser").addEventListener("click", () => {
 
   document.getElementById("eraser").classList.add("active");
   document.getElementById("brush").classList.remove("active");
-});
-
-document.getElementById("size").addEventListener("input", e => {
-  brushSize = Number(e.target.value);
-
-  document.getElementById("size-value").textContent =
-    brushSize;
 });
 
 document.getElementById("undo").addEventListener("click", () => {
