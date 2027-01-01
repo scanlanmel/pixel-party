@@ -30,15 +30,15 @@ header h1 {
 
 main {
   width: 100%;
-  max-width: 1100px;
+  max-width: none;
   margin: auto;
-  padding: 16px;
+  padding: 12px;
 }
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 245px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 12px;
   align-items: start;
 }
 
@@ -56,6 +56,8 @@ h2 {
 
 #canvas-holder {
   width: 100%;
+  max-width: none;
+  margin: auto;
   border: 3px solid #ddd5f8;
   border-radius: 12px;
   overflow: hidden;
@@ -75,7 +77,7 @@ h2 {
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .tools {
@@ -187,7 +189,6 @@ footer {
   }
 }
 
-/* Very narrow screens */
 @media(max-width: 380px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr) 105px;
@@ -227,7 +228,7 @@ footer {
     </button>
   </section>
 
-  <!-- RIGHT: TOOLS AND COLOURS -->
+  <!-- RIGHT: SIDEBAR -->
   <aside class="sidebar">
 
     <section class="panel">
@@ -313,6 +314,7 @@ function drawCanvas() {
     }
   }
 
+  // Grid lines
   ctx.beginPath();
   ctx.strokeStyle = "#ded9e9";
   ctx.lineWidth = 1;
