@@ -752,6 +752,33 @@ drawCanvas();
 saveHistory();
 
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(() => {
+  const db = supabase.createClient(
+    "https://ufuxsanoryebhptargfw.supabase.co",
+    "sb_publishable_P1tZMJWezeOV2oKn8VVlLw_vp-pDLUM",
+    // keeps kids' uploads separate from your staff login
+    { auth: { persistSession: false, autoRefreshToken: false,
+              detectSessionInUrl: false, storageKey: "pixel-kid" } }
+  );
+  const old = document.getElementById("download");
+  const button = old.cloneNode(true);   // removes the old click action
+  old.replaceWith(button);
 
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    document.getElementById("pixel-canvas").toBlob(async blob => {
+      const path = crypto.randomUUID() + ".png";
+      let { error } = await db.storage.from("pixel-artwork")
+        .upload(path, blob, { contentType: "image/png" });
+      if (!error) ({ error } = await db.from("submissions").insert({ image_path: path }));
+      alert(error ? "Oops, it didn't send: " + error.message
+                  : "Your art joined the Pixel Party! 🎉");
+      button.disabled = false;
+    }, "image/png");
+  });
+})();
+</script>
 </body>
 </html>
