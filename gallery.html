@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Party Mural</title>
+<style>
+body{margin:0;background:#211638;color:#fffaff;font-family:"Courier New",monospace;font-weight:bold;text-align:center}
+header{background:#7656d8;padding:14px}
+h1{margin:0;letter-spacing:3px;text-shadow:3px 3px 0 #39276c;font-size:clamp(24px,4vw,44px)}
+#mural{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:12px auto;background:#fff;outline:4px solid #54e5ed}
+#mural img{width:100%;height:100%;min-height:0;display:block;image-rendering:pixelated}
+#full{position:fixed;right:10px;bottom:10px;font:inherit;padding:10px;background:#c5f36a;color:#211638;border:2px solid #fff;border-radius:5px;cursor:pointer}
+:fullscreen #full{display:none}
+#message{color:#c5f36a}
+</style>
+</head>
+<body>
+<header><h1>🌈 Our Pixel Party Mural 🌈</h1></header>
+<p id="message" role="status">Loading the mural…</p>
+<div id="mural"></div>
+<button id="full">⛶ Big screen</button>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  "https://ufuxsanoryebhptargfw.supabase.co",
+  "sb_publishable_P1tZMJWezeOV2oKn8VVlLw_vp-pDLUM",
+  { auth: { persistSession: false, autoRefreshToken: false,
+            detectSessionInUrl: false, storageKey: "pixel-mural" } }
+);
+const tiles = new Map();
+const mural = document.getElementById("mural");
+const message = document.getElementById("message");
+
+async function load() {
+  const { data, error } = await db.from("submissions")
+    .select("id, image_path").eq("status", "approved")
+    .order("created_at").limit(1000);
+  if (error) return message.textContent = "Could not load: " + error.message;
+
+  // remove drawings that are no longer approved
+  const ids = new Set(data.map(item => item.id));
+  for (const [id, img] of tiles) {
+    if (!ids.has(id)) { img.remove(); tiles.delete(id); }
+  }
+  // add new ones
+  for (const item of data) {
+    if (tiles.has(item.id)) continue;
+    const link = await db.storage.from("pixel-artwork")
+      .createSignedUrl(item.image_path, 3600);
+    if (!link.data) continue;
+    const img = new Image();
+    img.src = link.data.signedUrl;
+    img.alt = "Pixel drawing";
+    tiles.set(item.id, img);
+  }
+  // oldest first: left to right, then the next row down
+  data.forEach(item => { if (tiles.has(item.id)) mural.append(tiles.get(item.id)); });
+  // 9 spaces across (180 pixels); at least 5 rows (100 pixels)
+  const rows = Math.max(5, Math.ceil(tiles.size / 9));
+  mural.style.gridTemplateRows = "repeat(" + rows + ", minmax(0, 1fr))";
+  mural.style.aspectRatio = 9 / rows;
+  mural.style.width = "min(96vw, calc((100dvh - 160px) * " + 9 / rows + "))";
+  message.textContent = tiles.size
+    ? tiles.size + " drawings in our mural"
+    : "The mural is waiting for its first drawing!";
+}
+
+document.getElementById("full").onclick = () => document.documentElement.requestFullscreen();
+
+async function repeat() {
+  await load();
+  setTimeout(repeat, 15000);
+}
+repeat();
+</script>
+</body>
+</html>
