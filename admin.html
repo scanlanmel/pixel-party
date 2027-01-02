@@ -55,6 +55,7 @@ button:disabled{opacity:.5}
     </div>
     <p>Total submitted: <span id="total">0</span></p>
     <div id="grid"></div>
+    <p><button id="reset" class="no">🎉 Start new party</button></p>
   </section>
 </main>
 
@@ -141,6 +142,26 @@ $("login").onsubmit = async event => {
 };
 $("logout").onclick = async () => { await db.auth.signOut(); $("grid").replaceChildren(); show(false); };
 $("refresh").onclick = load;
+$("reset").onclick = async () => {
+  if (!confirm("Start a new party? This permanently deletes ALL drawings.")) return;
+  $("reset").disabled = true;
+  say("Clearing the party…");
+  const { data, error } = await db.from("submissions")
+    .delete().not("id", "is", null).select("image_path");
+  if (error) say("Could not reset: " + error.message);
+  else {
+    let fileError = null;
+    for (let i = 0; i < data.length; i += 100) {
+      const result = await db.storage.from("pixel-artwork")
+        .remove(data.slice(i, i + 100).map(d => d.image_path));
+      fileError = fileError || result.error;
+    }
+    say(fileError ? "Drawings cleared, but some files remain: " + fileError.message
+                  : "Ready for a new party!");
+  }
+  $("reset").disabled = false;
+  load();
+};
 document.querySelectorAll("[data-status]").forEach(b =>
   b.onclick = () => { view = b.dataset.status; load(); });
 
